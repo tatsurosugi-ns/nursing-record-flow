@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>看護記録フローの改善 ｜ キンジさん相談用</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+    background: #f8fafc;
+    color: #1f2937;
+    line-height: 1.7;
+    font-size: 15px;
+  }
+  .container { max-width: 880px; margin: 0 auto; padding: 60px 24px 100px; }
+
+  /* ヘッダー */
+  .hero {
+    text-align: center;
+    margin-bottom: 60px;
+  }
+  .hero h1 {
+    font-size: 32px;
+    font-weight: 700;
+    color: #1e3a8a;
+    margin-bottom: 8px;
+  }
+  .hero .sub {
+    color: #6b7280;
+    font-size: 14px;
+  }
+
+  /* セクションタイトル */
+  .section-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1f2937;
+    margin: 60px 0 24px 0;
+    text-align: center;
+  }
+  .section-title .label {
+    display: inline-block;
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 12px;
+    margin-right: 10px;
+    vertical-align: middle;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .label-before { background: #fef2f2; color: #991b1b; }
+  .label-after  { background: #ecfdf5; color: #065f46; }
+
+  /* 課題サマリー */
+  .issue {
+    background: white;
+    border-left: 4px solid #ef4444;
+    padding: 24px 28px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .issue h3 {
+    font-size: 16px;
+    color: #991b1b;
+    margin-bottom: 10px;
+  }
+  .issue p { color: #4b5563; font-size: 14px; }
+
+  /* フロー */
+  .flow {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  .step {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 20px 24px;
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .step-num {
+    background: #6b7280;
+    color: white;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .step-body { flex: 1; }
+  .step-body h4 {
+    font-size: 16px;
+    margin-bottom: 4px;
+    color: #1f2937;
+    font-weight: 600;
+  }
+  .step-body p {
+    color: #6b7280;
+    font-size: 13px;
+  }
+  .arrow {
+    text-align: center;
+    color: #9ca3af;
+    font-size: 18px;
+    margin: 8px 0;
+    line-height: 1;
+  }
+
+  /* After用のカラフルスタイル */
+  .flow-after .step { border-color: #bfdbfe; }
+  .flow-after .step-num { background: #2563eb; }
+  .flow-after .arrow { color: #60a5fa; }
+
+  .step.ai {
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    border-color: #10b981;
+  }
+  .step.ai .step-num {
+    background: #10b981;
+  }
+  .step.ai h4 { color: #065f46; }
+  .step.ai .ai-detail {
+    margin-top: 10px;
+    padding: 10px 14px;
+    background: white;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #374151;
+  }
+  .step.ai .ai-detail strong { color: #065f46; }
+  .step.ai .ai-detail ul { margin: 6px 0 0 18px; }
+  .step.ai .ai-detail li { margin-bottom: 2px; }
+
+  .step.highlight {
+    background: #fffbeb;
+    border-color: #fbbf24;
+  }
+  .step.highlight .step-num { background: #f59e0b; }
+
+  /* ポイント */
+  .points {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 30px 0;
+  }
+  .point {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 24px 20px;
+    text-align: center;
+  }
+  .point .icon {
+    font-size: 32px;
+    margin-bottom: 12px;
+  }
+  .point h4 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #1e3a8a;
+  }
+  .point p {
+    font-size: 13px;
+    color: #6b7280;
+  }
+
+  /* 補足 */
+  .note {
+    background: #eff6ff;
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin: 24px 0;
+    font-size: 14px;
+    color: #1e40af;
+  }
+  .note strong { display: block; margin-bottom: 6px; }
+
+  /* 区切り */
+  .divider {
+    border: 0;
+    border-top: 2px dashed #e5e7eb;
+    margin: 60px 0;
+  }
+
+  /* フッター */
+  .footer {
+    text-align: center;
+    color: #9ca3af;
+    font-size: 12px;
+    margin-top: 60px;
+  }
+
+  @media (max-width: 700px) {
+    .points { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 24px; }
+  }
+  @media print {
+    body { background: white; }
+    .step, .point, .issue { box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ヘッダー -->
+  <div class="hero">
+    <h1>看護記録フローの改善</h1>
+    <p class="sub">2026-05-25 ｜ 作成: 杉 ｜ 共有先: キンジさん</p>
+  </div>
+
+  <!-- 課題 -->
+  <div class="issue">
+    <h3>解きたい課題</h3>
+    <p>カルテには観察項目が 19 カテゴリ・約 300 項目用意されているが、訪問中にすべてチェックするのは現実的に不可能。<br>
+    現場の看護師は <strong>結局フリーテキストで全部書いている</strong>。構造化データが蓄積されず、月次報告書も別途手作成になっている。</p>
+  </div>
+
+  <!-- 現状フロー -->
+  <h2 class="section-title"><span class="label label-before">BEFORE</span>現状の記録フロー</h2>
+  <div class="flow">
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <h4>計画書を作成</h4>
+        <p>看護目標と療養上の課題を自由記述。半年〜年1で更新。</p>
+      </div>
+    </div>
+    <div class="arrow">▼</div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <h4>利用者宅へ訪問</h4>
+        <p>観察・ケアを実施。</p>
+      </div>
+    </div>
+    <div class="arrow">▼</div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <h4>カルテを開く</h4>
+        <p>白紙の状態。バイタル入力、観察 19 カテゴリ、観察記録欄が並ぶ。</p>
+      </div>
+    </div>
+    <div class="arrow">▼</div>
+
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <h4>観察 19 カテゴリのチェック → スキップされがち</h4>
+        <p>カテゴリ数が多く、移動中の音声入力とも相性が悪いため、現場では使われていない。</p>
+      </div>
+    </div>
+    <div class="arrow">▼</div>
+
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-body">
+        <h4>観察記録欄にフリーテキストで全部書く</h4>
+        <p>カテゴリ分類されていない長文として保存される。</p>
+      </div>
+    </div>
+    <div class="arrow">▼</div>
+
+    <div class="step">
+      <div class="step-num">6</div>
+      <div class="step-body">
+        <h4>提出</h4>
+      </div>
+    </div>
+    <div class="arrow">▼</div>
+
+    <div class="step">
+      <div class="step-num">7</div>
+      <div class="step-body">
+        <h4>月末：報告書を別途手作成</h4>
+        <p>カルテを 1 ヶ月分見返して、月次報告書に手で書き起こす。</p>
+      </div>
+    </div>
+
+  </div>
+
+  <hr class="divider">
+
+  <!-- 改善後フロー -->
+  <h2 class="section-title"><span class="label label-after">AFTER</span>改善後の記録フロー</h2>
+  <div class="flow flow-after">
+
+    <div class="step highlight">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <h4>計画書を O-P / T-P / E-P で作成</h4>
+        <p>観察計画・ケア計画・教育計画をマスタから選択。頻度（毎回 / 週X回 など）も設定。</p>
+      </div>
+    </div>
+    <div class="arrow">▼</div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <h4>利用者宅へ訪問</h4>
+        <p>観察・ケアを実施。</p>
+      </div>
+    </div>
+    <div class="arrow">▼</div>
+
+    <div class="step highlight">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <h4>カルテを開く → 「今日やること」が全 ☑ で展開済み</h4>
+        <p>計画書から自動展開。やらなかった項目だけチェックを外す。</p>
+      </div>
+    </div>
+    <div class="arrow">▼</div>
+
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <h4>バイタル入力（数値・専用フォーム）</h4>
+        <p>正確性を担保するため数値は専用フォームで分離。</p>
+      </div>
+    </div>
+    <div class="arrow">▼</div>
+
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-body">
+        <h4>記録：音声 or テキストで自由に書く</h4>
+        <p>移動中に音声でしゃべる、PC で打つ、どちらでも OK。</p>
+      </div>
+    </div>
+    <div class="arrow">▼</div>
+
+    <div class="step ai">
+      <div class="step-num">6</div>
+      <div class="step-body">
+        <h4>「AI で整理」ボタン</h4>
+        <p>フリーテキストを Colibri 既存カテゴリに自動振り分け。</p>
+        <div class="ai-detail">
+          <strong>AI が裏で 3 つの仕事をする：</strong>
+          <ul>
+            <li>観察 19 カテゴリへ自動チェック＆自動入力</li>
+            <li>SOAP または 経時記録 に整形（事業所設定で選択）</li>
+            <li>O-P / T-P / E-P チェック更新</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="arrow">▼</div>
+
+    <div class="step">
+      <div class="step-num">7</div>
+      <div class="step-body">
+        <h4>看護師は AI の結果をレビュー → 確定</h4>
+        <p>誤りがあれば修正。問題なければそのまま確定。</p>
+      </div>
+    </div>
+    <div class="arrow">▼</div>
+
+    <div class="step ai">
+      <div class="step-num">8</div>
+      <div class="step-body">
+        <h4>月末：報告書は自動で下書きされている</h4>
+        <p>毎回のカルテで構造化データが蓄積されているので、月次報告書は自動で組み立てられる。看護師は確認・修正するだけ。</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 何が変わるか -->
+  <h2 class="section-title">何が変わるか</h2>
+  <div class="points">
+    <div class="point">
+      <div class="icon">🎯</div>
+      <h4>計画 ⇄ カルテが連動</h4>
+      <p>計画書で立てた O-P/T-P/E-P が、訪問時に「今日やること」として自動表示される。</p>
+    </div>
+    <div class="point">
+      <div class="icon">🎤</div>
+      <h4>フリーテキスト入力でOK</h4>
+      <p>音声でしゃべるだけ、PC で打つだけ。AI がカテゴリ振り分けと整形を裏で全部やる。</p>
+    </div>
+    <div class="point">
+      <div class="icon">📊</div>
+      <h4>報告書が自動下書き</h4>
+      <p>構造化データが蓄積されるので、月次報告書は記録を書いた瞬間に組み上がっている。</p>
+    </div>
+  </div>
+
+  <div class="note">
+    <strong>💡 設計上のポイント</strong>
+    Colibri の既存データ構造（観察 19 カテゴリ・SOAP・チェック）は変えない。<br>
+    入力体験だけフリーテキスト化して、AI で既存構造に振り分ける。<br>
+    既存の月次集計・帳票生成ロジックがほぼそのまま使える。
+  </div>
+
+  <div class="footer">
+    Colibri 看護記録フロー改善 ｜ 2026-05-25
+  </div>
+
+</div>
+</body>
+</html>
